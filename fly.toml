@@ -1,0 +1,33 @@
+# Fly.io config for a private, single-user deployment.
+# Secrets are set with "fly secrets set", never in this file:
+# OAUTH_OWNER_PASSWORD, OAUTH_SIGNING_KEY, TRANSITOUS_USER_AGENT.
+
+app = "transitous-mcp-r7k2qx"
+primary_region = "fra"
+
+[build]
+
+[env]
+  PORT = "8080"
+  PUBLIC_BASE_URL = "https://transitous-mcp-r7k2qx.fly.dev"
+
+# No volume: the server keeps no state on disk.
+
+# The machine stops when it is idle and starts on the next request.
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    interval = "60s"
+    timeout = "5s"
+    grace_period = "30s"
+    method = "GET"
+    path = "/"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"
